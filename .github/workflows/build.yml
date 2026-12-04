@@ -1,0 +1,99 @@
+name: Build and Push
+
+on:
+  push:
+    branches: [main, beta, staging, dev]
+    paths-ignore:
+      - '**/*.md'
+      - 'egg/**'
+      - '.gitignore'
+      - 'LICENSE'
+  # PRs build and smoke-test but never push.
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'egg/**'
+      - '.gitignore'
+      - 'LICENSE'
+  # Weekly rebuild to pick up upstream (Zulu/Debian) security updates.
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  JAVA_VERSION: '26'
+  BASE_TAG: java_perf_26_zulu
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=${{ env.JAVA_VERSION }},enable={{is_default_branch}}
+            type=ref,event=branch
+            type=sha,prefix=sha-
+            type=ref,event=pr
+
+      # Build into the local daemon first so the image can be smoke-tested before anything is pushed.
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          build-args: BASE_TAG=${{ env.BASE_TAG }}
+          load: true
+          tags: smoke
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test
+        run: |
+          docker run --rm -e STARTUP="java -version" smoke
+          # mimalloc must be mapped into the started process
+          docker run --rm -e STARTUP="grep -q libmimalloc /proc/self/maps" smoke
+          # -Dmimalloc=false anywhere in the command must switch it off
+          out=$(docker run --rm -e STARTUP="java -Dmimalloc=false -version" smoke 2>&1)
+          echo "$out"
+          if grep -q "Enabling mimalloc support" <<< "$out"; then
+            echo "::error::mimalloc enabled despite -Dmimalloc=false"; exit 1
+          fi
+
+      - uses: docker/login-action@v4
+        if: github.event_name != 'pull_request'
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Everything is cached from the build step above, so this only pushes.
+      - name: Push
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          build-args: BASE_TAG=${{ env.BASE_TAG }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

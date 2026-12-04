@@ -1,0 +1,24 @@
+# syntax=docker/dockerfile:1
+
+# Skullians' native-leak-profiling performance image: Azul Zulu + mimalloc, with the panel entrypoint
+# (/entrypoint.sh) and the `container` user. Bump BASE_TAG to move every downstream image at once.
+ARG BASE_TAG=java_perf_26_zulu
+FROM ghcr.io/skullians/native-leak-profiling:${BASE_TAG}
+
+LABEL org.opencontainers.image.title="java-base-image" \
+      org.opencontainers.image.description="Zulu Java with the mimalloc allocator, for Calagopus/Pterodactyl and as a base image" \
+      org.opencontainers.image.source="https://github.com/MizuleDocker/java-base-image" \
+      org.opencontainers.image.licenses="MIT"
+
+USER root
+
+# rsync and curl are what the upstream image lacks: child images sync their baked-in files with rsync and
+# download assets on start. The apt cache mounts keep this layer cheap to rebuild.
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    rm -f /etc/apt/apt.conf.d/docker-clean && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends rsync curl
+
+USER container
+WORKDIR /home/container
