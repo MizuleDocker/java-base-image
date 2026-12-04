@@ -15,10 +15,10 @@ config:
     value: SIGINT
 scripts:
   installation:
-    container: ghcr.io/ptero-eggs/yolks:debian
-    entrypoint: bash
+    container: ghcr.io/ptero-eggs/installers:alpine
+    entrypoint: ash
     content: |
-      #!/bin/bash
+      #!/bin/ash
       # Nothing to install: the jar is uploaded by the user.
       #
       # Server Files: /mnt/server
@@ -36,9 +36,8 @@ separate_port: false
 features: []
 docker_images:
   Production: ghcr.io/mizuledocker/java-base-image:latest
-  Beta: ghcr.io/mizuledocker/java-base-image:beta
   Staging: ghcr.io/mizuledocker/java-base-image:staging
-  Dev: ghcr.io/mizuledocker/java-base-image:dev
+  Development: ghcr.io/mizuledocker/java-base-image:dev
   Local: ghcr.io/skullians/native-leak-profiling:java_perf_26_zulu
 file_denylist: []
 variables:

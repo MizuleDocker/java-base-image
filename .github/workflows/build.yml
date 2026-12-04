@@ -2,7 +2,7 @@ name: Build and Push
 
 on:
   push:
-    branches: [main, beta, staging, dev]
+    branches: [main, staging, dev]
     paths-ignore:
       - '**/*.md'
       - 'egg/**'

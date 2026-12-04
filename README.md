@@ -8,7 +8,6 @@ A thin layer on Skullians' [native-leak-profiling](https://github.com/Skullians/
 
 ```
 ghcr.io/mizuledocker/java-base-image:latest   # main (production); also :main and :26
-ghcr.io/mizuledocker/java-base-image:beta     # beta branch
 ghcr.io/mizuledocker/java-base-image:staging  # staging branch
 ghcr.io/mizuledocker/java-base-image:dev      # dev branch
 ghcr.io/mizuledocker/java-base-image:sha-<short>
@@ -41,7 +40,7 @@ docker run --rm -e STARTUP='java -jar server.jar' -v "$PWD:/home/container" ghcr
 
 `-Dmimalloc=false` anywhere in the command falls back to glibc malloc.
 
-Calagopus egg: [`egg/egg-java-base-image.yml`](egg/egg-java-base-image.yml), with Production, Beta, Staging and Dev
+Calagopus egg: [`egg/egg-java-base-image.yml`](egg/egg-java-base-image.yml), with Production, Staging and Development
 images (the branch tags above) and Local (the upstream `java_perf_26_zulu` image directly, no registry login needed). Import it into a nest, or add this
 repo as an egg repository (private, so it needs a read-only token).
 
