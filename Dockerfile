@@ -12,13 +12,13 @@ LABEL org.opencontainers.image.title="java-base-image" \
 
 USER root
 
-# rsync and curl are what the upstream image lacks: child images sync their baked-in files with rsync and
-# download assets on start. The apt cache mounts keep this layer cheap to rebuild.
+# rsync, curl and the ssh client are what the upstream image lacks: child images sync their baked-in files with
+# rsync, download assets on start, and use ssh for git and rsync over ssh. The apt cache mounts keep this layer cheap to rebuild.
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean && \
     apt-get update && \
-    apt-get install -y --no-install-recommends rsync curl
+    apt-get install -y --no-install-recommends rsync curl openssh-client
 
 COPY --link --chmod=755 scripts/replace-env.sh /usr/local/bin/replace-env
 COPY --link --chmod=755 scripts/entrypoint.sh /mizule-entrypoint.sh

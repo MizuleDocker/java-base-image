@@ -4,7 +4,7 @@ Azul Zulu Java (default: 26) with Microsoft's [mimalloc](https://github.com/micr
 The base of all MizuleDocker images, and also usable as a standalone image for Calagopus/Pterodactyl.
 
 A thin layer on Skullians' [native-leak-profiling](https://github.com/Skullians/native-leak-profiling)
-`java_perf_26_zulu` image (Azul Zulu, mimalloc, the panel entrypoint, the `container` user), adding `rsync` and `curl`.
+`java_perf_26_zulu` image (Azul Zulu, mimalloc, the panel entrypoint, the `container` user), adding `rsync`, `curl` and `openssh-client`.
 
 ```
 ghcr.io/mizuledocker/java-base-image:latest   # main (production); also :main and :26
@@ -28,7 +28,7 @@ COPY --link entrypoint.sh /entrypoint.sh
 ```
 
 Included: everything in the upstream image (Zulu JDK, `/entrypoint.sh`, `/usr/local/lib/libmimalloc.so`, the
-`container` user, `git`, `iproute2`, `numactl`, `lsof`, `sqlite3`) plus `rsync` and `curl`. A child entrypoint keeps
+`container` user, `git`, `iproute2`, `numactl`, `lsof`, `sqlite3`) plus `rsync`, `curl` and `openssh-client`. A child entrypoint keeps
 mimalloc by exporting `LD_PRELOAD=/usr/local/lib/libmimalloc.so`.
 
 ## Standalone
