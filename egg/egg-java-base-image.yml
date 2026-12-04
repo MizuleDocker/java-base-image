@@ -31,6 +31,9 @@ startup_commands:
   ZGC: java -XX:+IgnoreUnrecognizedVMOptions -XX:InitialRAMPercentage={{HEAP_PERCENT}}.0 -XX:MaxRAMPercentage={{HEAP_PERCENT}}.0
     -XX:+AlwaysPreTouch -XX:+ExitOnOutOfMemoryError -Dfile.encoding=UTF-8 -XX:+UseZGC -XX:+PerfDisableSharedMem
     -Dterminal.jline=false -Dterminal.ansi=true {{ALLOCATOR_FLAGS}} -jar {{JARFILE}}
+  Serial GC (small apps): java -XX:+IgnoreUnrecognizedVMOptions -XX:MaxRAMPercentage={{HEAP_PERCENT}}.0 -XX:+ExitOnOutOfMemoryError
+    -Dfile.encoding=UTF-8 -XX:+UseSerialGC -XX:+PerfDisableSharedMem -Dterminal.jline=false -Dterminal.ansi=true {{ALLOCATOR_FLAGS}}
+    -jar {{JARFILE}}
 force_outgoing_ip: false
 separate_port: false
 features: []
