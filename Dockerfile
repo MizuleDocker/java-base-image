@@ -20,5 +20,11 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     apt-get update && \
     apt-get install -y --no-install-recommends rsync curl
 
+COPY --link --chmod=755 scripts/replace-env.sh /usr/local/bin/replace-env
+COPY --link --chmod=755 scripts/entrypoint.sh /mizule-entrypoint.sh
+
 USER container
 WORKDIR /home/container
+
+# Runs replace-env over REPLACE_FILES, then the upstream /entrypoint.sh.
+CMD ["/bin/bash", "/mizule-entrypoint.sh"]

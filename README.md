@@ -45,6 +45,19 @@ Calagopus egg: [`egg/egg-java-base-image.yml`](egg/egg-java-base-image.yml), wit
 images (the branch tags above) and Local (the upstream `java_perf_26_zulu` image directly, no registry login needed). Import it into a nest, or add this
 repo as an egg repository (private, so it needs a read-only token).
 
+## Variable replacement
+
+Before the upstream entrypoint runs, `/mizule-entrypoint.sh` calls `replace-env` on the files in `REPLACE_FILES`
+(space-separated paths or globs, relative to `/home/container`). Every `${NAME}` in them becomes the value of the
+environment variable `NAME`.
+
+- Only the exact `${NAME}` form is replaced; `$NAME` and `${sys:x}` are left alone. Values are inserted literally.
+- Binary files and missing files are skipped. Files are edited in place.
+- A placeholder without a variable stays and is logged (name only). `REPLACE_STRICT=true` refuses to start instead.
+- Child images with their own entrypoint can call it directly: `replace-env [--strict] FILE...`.
+
+Not covered yet: required-variable checks and writing secrets to key files.
+
 ## Layer caching
 
 - The only layer of ours is one apt step with BuildKit cache mounts, on top of the upstream layers.

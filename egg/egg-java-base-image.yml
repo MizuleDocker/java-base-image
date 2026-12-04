@@ -80,3 +80,28 @@ variables:
   - nullable
   - string
   - max:512
+- name: Files to replace variables in
+  description: 'Space-separated files or globs, relative to the server root. ${NAME} in them is replaced with the server
+    variable NAME before start. Placeholders without a variable are left as they are and logged.'
+  order: 4
+  env_variable: REPLACE_FILES
+  default_value: ''
+  user_viewable: true
+  user_editable: true
+  secret: false
+  rules:
+  - nullable
+  - string
+  - max:512
+- name: Fail on unresolved placeholders
+  description: 'true: refuse to start when a placeholder has no variable.'
+  order: 5
+  env_variable: REPLACE_STRICT
+  default_value: 'false'
+  user_viewable: true
+  user_editable: true
+  secret: false
+  rules:
+  - required
+  - string
+  - in:true,false
