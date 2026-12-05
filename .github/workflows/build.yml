@@ -5,14 +5,12 @@ on:
     branches: [main, staging, dev]
     paths-ignore:
       - '**/*.md'
-      - 'egg/**'
       - '.gitignore'
       - 'LICENSE'
   # PRs build and smoke-test but never push.
   pull_request:
     paths-ignore:
       - '**/*.md'
-      - 'egg/**'
       - '.gitignore'
       - 'LICENSE'
   # Weekly rebuild to pick up upstream (Zulu/Debian) security updates.

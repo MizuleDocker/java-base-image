@@ -40,9 +40,9 @@ docker run --rm -e STARTUP='java -jar server.jar' -v "$PWD:/home/container" ghcr
 
 `-Dmimalloc=false` anywhere in the command falls back to glibc malloc.
 
-Calagopus egg: [`egg/egg-java-base-image.yml`](egg/egg-java-base-image.yml), with Production, Staging and Development
-images (the branch tags above) and Local (the upstream `java_perf_26_zulu` image directly, no registry login needed). Import it into a nest, or add this
-repo as an egg repository (private, so it needs a read-only token).
+Calagopus egg: [`java-base-image/egg-java-base-image.yml`](https://github.com/MizuleDocker/eggs/blob/main/java-base-image/egg-java-base-image.yml)
+in [MizuleDocker/eggs](https://github.com/MizuleDocker/eggs), with Production, Staging, Development and Local images.
+If you rename or add an image tag here, update the egg's `docker_images` there.
 
 ## Variable replacement
 
